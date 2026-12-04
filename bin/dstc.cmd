@@ -37,5 +37,10 @@ shift
 goto :parse
 
 :run
-@dsh --profile dsh-tui %ARGS%
+rem `call` is load-bearing: without it, control transfers to the npm dsh.cmd
+rem shim, whose own `endlocal` pops THIS batch's setlocal frame and restores
+rem the pre-launcher environment — silently dropping DSH_TUI_STATE_DIR and
+rem DSH_TUI_RESUME_SESSION before dsh starts (same 2026-12-05 fix as
+rem DST-Moon's dstm.cmd).
+call dsh --profile dsh-tui %ARGS%
 endlocal
